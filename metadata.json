@@ -1,0 +1,6 @@
+{
+  "name": "The Clip Farmer",
+  "description": "Mass-harvesting engine for viral short-form media extraction and engagement farming.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["Mass Clip Extraction", "Virality Scoring", "Engagement Scripting", "Doomscroll Simulation"]
+}

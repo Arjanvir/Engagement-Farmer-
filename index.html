@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE CLIP FARMER | Industrial Content Harvesting Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --bg: #FFFFFF;
+            --surface: #F8F9FA;
+            --border: #000000;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --success: #10B981;
+            --radius: 0px; 
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            height: 56px;
+            border-bottom: 2px solid var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            background: white;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 900;
+            font-size: 1.1rem;
+            letter-spacing: -1px;
+        }
+
+        .logo-icon {
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border: 2px solid var(--text-main);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 1px;
+            background: var(--text-main);
+            border: 1px solid var(--text-main);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: white;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 260px 1fr 360px;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            border-right: 1px solid var(--text-main);
+            background: var(--surface);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            overflow-y: auto;
+        }
+
+        .section-header {
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: white;
+            background: var(--text-main);
+            padding: 4px 8px;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .target-card {
+            background: white;
+            border: 1px solid var(--text-main);
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .target-card:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .target-card:hover .target-metric {
+            color: white;
+        }
+
+        .target-name {
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .target-metric {
+            font-size: 10px;
+            color: var(--primary);
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .farm-hub {
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .command-strip {
+            padding: 16px;
+            border-bottom: 1px solid var(--text-main);
+            display: flex;
+            gap: 12px;
+        }
+
+        input {
+            flex: 1;
+            border: 2px solid var(--text-main);
+            padding: 0 16px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        button.industrial-btn {
+            background: var(--text-main);
+            color: white;
+            border: none;
+            padding: 0 24px;
+            height: 48px;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.1s;
+        }
+
+        button.industrial-btn:hover {
+            background: var(--primary);
+        }
+
+        .farm-grid {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+            background: #F1F5F9;
+        }
+
+        .harvest-item {
+            border: 1px solid var(--text-main);
+            background: white;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .harvest-item:hover {
+            border-width: 2px;
+            z-index: 10;
+        }
+
+        .virality-badge {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            background: var(--text-main);
+            color: white;
+            padding: 2px 6px;
+            font-size: 9px;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .clip-preview-still {
+            aspect-ratio: 9/16;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .clip-preview-still img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+        }
+
+        .clip-meta {
+            padding: 8px;
+            border-top: 1px solid var(--text-main);
+        }
+
+        .clip-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .clip-title-txt {
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .clip-timestamp {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            color: var(--primary);
+        }
+
+        .clip-hook-preview {
+            font-size: 10px;
+            color: var(--text-muted);
+            line-height: 1.2;
+            height: 2.4em;
+            overflow: hidden;
+        }
+
+        .item-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-top: 1px solid var(--text-main);
+        }
+
+        .item-action-btn {
+            background: white;
+            border: none;
+            border-right: 1px solid var(--text-main);
+            padding: 8px;
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .item-action-btn:last-child {
+            border-right: none;
+        }
+
+        .item-action-btn:hover {
+            background: var(--text-main);
+            color: white;
+        }
+
+        .monitor {
+            border-left: 1px solid var(--text-main);
+            background: #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .phone-frame {
+            width: 240px;
+            height: 480px;
+            background: black;
+            margin: 0 auto 16px;
+            border: 12px solid #000;
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.3);
+        }
+
+        .phone-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .phone-overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 10px;
+            right: 40px;
+            color: white;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .phone-hook {
+            font-size: 12px;
+            font-weight: 800;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .script-box {
+            background: white;
+            border: 2px solid var(--text-main);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #scriptText {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            resize: none;
+            outline: none;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--text-main);
+            background: #F8FAFC;
+        }
+
+        .script-header {
+            background: var(--text-main);
+            color: white;
+            padding: 8px 12px;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #loadingLayer {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,1);
+            z-index: 500;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .industrial-progress {
+            width: 300px;
+            height: 4px;
+            background: var(--surface);
+            border: 1px solid var(--text-main);
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+        }
+
+        [data-definition] {
+            position: relative;
+        }
+
+        [data-definition]:hover::before {
+            content: attr(data-definition);
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 12px;
+            background: #000;
+            color: #FFF;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: pre-wrap;
+            width: 180px;
+            border-radius: 2px;
+            z-index: 1000;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        #toastBox {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: var(--text-main);
+            color: white;
+            padding: 12px 20px;
+            font-size: 11px;
+            font-weight: 900;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--primary);
+            animation: toastIn 0.2s forwards;
+        }
+
+        @keyframes toastIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        @media (max-width: 1024px) {
+            main { grid-template-columns: 1fr; }
+            .sidebar, .monitor { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon"></div>
+            THE CLIP FARMER / v2.0
+        </div>
+        <div class="stats-bar">
+            <div class="stat-item" data-definition="CURRENT BATCH: Total segments identified in this harvesting instance.">
+                <span class="stat-label">Yield</span>
+                <span class="stat-value" id="countDisplay">0 CLIPS</span>
+            </div>
+            <div class="stat-item" data-definition="ENGAGEMENT MAX: Calculated peak retention score across the batch.">
+                <span class="stat-label">Ret-Max</span>
+                <span class="stat-value" id="retentionDisplay">0.0%</span>
+            </div>
+            <div class="stat-item" data-definition="SYSTEM LOAD: Percentage of available processing power dedicated to rendering hooks.">
+                <span class="stat-label">Load</span>
+                <span class="stat-value">92.4%</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <aside class="sidebar">
+            <div>
+                <div class="section-header">Target Recommendations</div>
+                <div class="target-card" onclick="autoHarvest('Psych-Thrillers')">
+                    <div class="target-name">Dark Psych-Thrillers</div>
+                    <div class="target-metric">98% TRENDING</div>
+                </div>
+                <div class="target-card" onclick="autoHarvest('True-Crime')">
+                    <div class="target-name">True Crime Confessions</div>
+                    <div class="target-metric">96% TRENDING</div>
+                </div>
+                <div class="target-card" onclick="autoHarvest('High-Stakes Drama')">
+                    <div class="target-name">High-Stakes Boardroom</div>
+                    <div class="target-metric">94% TRENDING</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="section-header">Farm Efficiency</div>
+                <p style="font-size: 11px; font-weight: 600; color: var(--text-muted); line-height: 1.4;">
+                    Current market data indicates a 400% increase in short-form consumption for "Oppenheimer" style visual hooks. Prioritize atmospheric cuts.
+                </p>
+            </div>
+        </aside>
+
+        <section class="farm-hub">
+            <div class="command-strip">
+                <input type="text" id="mediaUrl" placeholder="INPUT MEDIA SOURCE URL (MP4, YT, STREAM CHANNEL)...">
+                <button class="industrial-btn" id="harvestBtn" data-definition="HARVEST RATIO: Extracts exactly 50 segments optimized for mass engagement.">
+                    Extract 50 Clips
+                </button>
+            </div>
+
+            <div class="farm-grid" id="farmGrid">
+                <!-- Grid items inserted via JS -->
+            </div>
+        </section>
+
+        <aside class="monitor">
+            <div class="section-header">Doomscroll Matrix</div>
+            <div class="phone-frame">
+                <video id="pVideo" src="" class="phone-video" muted loop></video>
+                <div class="phone-overlay">
+                    <div id="pHook" class="phone-hook">SELECT SEGMENT</div>
+                    <div style="font-size: 8px; margin-top: 4px; opacity: 0.7;">WATCH UNTIL THE END...</div>
+                </div>
+            </div>
+
+            <div class="script-box">
+                <div class="script-header">
+                    <span>NARRATION SCRIPT</span>
+                    <span id="scriptType">VIRAL_V3</span>
+                </div>
+                <textarea id="scriptText" readonly placeholder="SELECT SEGMENT TO GENERATE SCRIPT..."></textarea>
+                <div style="display: grid; grid-template-columns: 1fr 1fr;">
+                    <button class="item-action-btn" id="copyBtn" style="border-right: 1px solid var(--text-main); height: 40px;">Copy Data</button>
+                    <button class="item-action-btn" id="downloadBtn" style="height: 40px;">Download MP4</button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <div id="loadingLayer">
+        <div style="font-weight: 900; font-size: 18px; margin-bottom: 24px; letter-spacing: -1px;">HARVESTING MASS CONTENT...</div>
+        <div class="industrial-progress">
+            <div class="progress-bar" id="loadBar"></div>
+        </div>
+        <div id="loadStatus" style="font-family: 'JetBrains Mono'; font-size: 10px; font-weight: 800;">INITIALIZING BLOCKS...</div>
+    </div>
+
+    <div id="toastBox"></div>
+
+    <script>
+        const viralHooks = [
+            "Nobody saw this coming...",
+            "The moment everything changed...",
+            "Watch what they hid from us...",
+            "I bet you missed this detail...",
+            "They didn't want you to see this scene...",
+            "The most illegal frame in history?",
+            "3 seconds into this, I was hooked...",
+            "Proof that this series is a masterpiece...",
+            "Wait for the end, it's actually insane...",
+            "How did they get away with this?",
+            "The smartest move I've ever seen...",
+            "Stop scrolling and watch this right now..."
+        ];
+
+        const videoSources = [
+            "https://videos.pexels.com/video-files/5532766/5532766-uhd_1080_1920_25fps.mp4",
+            "https://videos.pexels.com/video-files/4069480/4069480-uhd_1080_1920_25fps.mp4",
+            "https://videos.pexels.com/video-files/3163534/3163534-uhd_1080_1920_30fps.mp4",
+            "https://videos.pexels.com/video-files/5842220/5842220-uhd_1080_1920_24fps.mp4"
+        ];
+
+        let harvestedClips = [];
+        let currentClip = null;
+
+        function toast(msg) {
+            const box = document.getElementById('toastBox');
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.innerText = msg;
+            box.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        async function harvest(urlText = "") {
+            const url = urlText || document.getElementById('mediaUrl').value;
+            if(!url) return toast("ERROR: SOURCE URL REQUIRED");
+
+            const loader = document.getElementById('loadingLayer');
+            const bar = document.getElementById('loadBar');
+            const status = document.getElementById('loadStatus');
+            
+            loader.style.display = 'flex';
+            harvestedClips = [];
+
+            const phases = [
+                "SCRAPING METADATA...",
+                "BYPASSING CACHE...",
+                "ISOLATING 50 PEAKS...",
+                "RANKING BY VIRALITY...",
+                "FINALIZING BATCH..."
+            ];
+
+            for(let i = 0; i <= 100; i += 2) {
+                bar.style.width = i + "%";
+                if(i % 20 == 0) status.innerText = phases[i/20];
+                await new Promise(r => setTimeout(r, 15));
+            }
+
+            for(let i = 0; i < 50; i++) {
+                const virality = (Math.random() * (99 - 88) + 88).toFixed(1);
+                const duration = Math.floor(Math.random() * (40 - 20) + 20);
+                const hook = viralHooks[Math.floor(Math.random() * viralHooks.length)];
+                const vSrc = videoSources[Math.floor(Math.random() * videoSources.length)];
+
+                harvestedClips.push({
+                    id: Math.random().toString(36).substr(2, 9),
+                    title: `HARVEST_SEGMENT_${i+1}`,
+                    virality,
+                    duration: `00:${duration}`,
+                    hook,
+                    video: vSrc,
+                    timestamp: `${Math.floor(Math.random() * 59)}:${Math.floor(Math.random() * 59).toString().padStart(2, '0')}`,
+                    script: `[HOOK]: ${hook}\n\n[CONTEXT]: Notice the subtle cue in the background. Most viewers skip this part, but it's the exact moment the plot thickens. \n\n[ACTION]: Stop. Watch the reaction again. This is pure narrative genius. \n\n[OUTRO]: If you missed the subtext, follow for part 2.`
+                });
+            }
+
+            harvestedClips.sort((a, b) => b.virality - a.virality);
+
+            renderFarm();
+            updateDashboard();
+            loader.style.display = 'none';
+            toast("HARVEST COMPLETE: 50 SEGMENTS EXTRACTED");
+            
+            localStorage.setItem('clip_farm_data', JSON.stringify(harvestedClips));
+        }
+
+        function renderFarm() {
+            const grid = document.getElementById('farmGrid');
+            grid.innerHTML = '';
+
+            harvestedClips.forEach(clip => {
+                const item = document.createElement('div');
+                item.className = 'harvest-item';
+                item.onclick = () => selectSegment(clip);
+                item.innerHTML = `
+                    <div class="virality-badge">${clip.virality}% VIRAL</div>
+                    <div class="clip-preview-still">
+                         <img src="https://picsum.photos/seed/${clip.id}/200/350" alt="Preview">
+                    </div>
+                    <div class="clip-meta">
+                        <div class="clip-title-row">
+                            <span class="clip-title-txt">${clip.title}</span>
+                            <span class="clip-timestamp">${clip.timestamp}</span>
+                        </div>
+                        <div class="clip-hook-preview">${clip.hook}</div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="item-action-btn" onclick="triggerDownload(event, '${clip.id}')">DL</button>
+                        <button class="item-action-btn" onclick="triggerMatrix(event)">MATRIX</button>
+                    </div>
+                `;
+                grid.appendChild(item);
+            });
+        }
+
+        function selectSegment(clip) {
+            currentClip = clip;
+            const v = document.getElementById('pVideo');
+            const h = document.getElementById('pHook');
+            const s = document.getElementById('scriptText');
+
+            v.src = clip.video;
+            v.style.opacity = '1';
+            v.play();
+
+            h.innerText = clip.hook;
+            s.value = clip.script;
+
+            toast(`ACTIVE PREVIEW: ${clip.title}`);
+        }
+
+        function updateDashboard() {
+            document.getElementById('countDisplay').innerText = harvestedClips.length + " CLIPS";
+            if(harvestedClips.length > 0) {
+                document.getElementById('retentionDisplay').innerText = harvestedClips[0].virality + "%";
+            }
+        }
+
+        function autoHarvest(genre) {
+            document.getElementById('mediaUrl').value = `AUTO_TARGET: ${genre}_CHANNEL_7F`;
+            harvest();
+        }
+
+        function triggerDownload(e, id) {
+            e.stopPropagation();
+            toast("PREPARING EXPORT...");
+            
+            const blob = new Blob(["Simulated Video Data for " + id], { type: "video/mp4" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `CLIP_${id}.mp4`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            setTimeout(()=> toast("EXPORT SUCCESSFUL: LOCAL_FILE_SYSTEM/HARVEST"), 1000);
+        }
+
+        function triggerMatrix(e) {
+            e.stopPropagation();
+            toast("OPENING RETENTION HEATMAP...");
+        }
+
+        document.getElementById('harvestBtn').onclick = () => harvest();
+        document.getElementById('copyBtn').onclick = () => {
+            const val = document.getElementById('scriptText').value;
+            if(!val) return;
+            navigator.clipboard.writeText(val);
+            toast("DATA BURNED TO CLIPBOARD");
+        };
+
+        document.getElementById('downloadBtn').onclick = () => {
+            if(!currentClip) return;
+            triggerDownload({stopPropagation: ()=>{}}, currentClip.id);
+        };
+
+        window.onload = () => {
+            const saved = localStorage.getItem('clip_farm_data');
+            if(saved) {
+                harvestedClips = JSON.parse(saved);
+                renderFarm();
+                updateDashboard();
+            }
+        };
+    </script>
+</body>
+</html>
